@@ -20,7 +20,6 @@ namespace Infrastructure
 
         public DbSet<ChatSession> ChatSessions => Set<ChatSession>();
         public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
-        public DbSet<Domain.Entities.Document> Documents => Set<Domain.Entities.Document>();
         public DbSet<Project> Projects => Set<Project>();
         public DbSet<Domain.Entities.Analysis> Analyses => Set<Domain.Entities.Analysis>();
 
@@ -46,12 +45,8 @@ namespace Infrastructure
                 .HasForeignKey(analysis => analysis.ProjectId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.Entity<Domain.Entities.Document>()
-                .HasOne(document=>document.Session)
-                .WithMany(session=>session.Documents)
-                .HasForeignKey(document=>document.SessionId)
-                .OnDelete(DeleteBehavior.Cascade);
+
         }
-        
+
     }
 }
