@@ -166,40 +166,6 @@ namespace Infrastructure.Migrations
                     b.ToTable("ChatSessions");
                 });
 
-            modelBuilder.Entity("Domain.Entities.Document", b =>
-                {
-                    b.Property<Guid>("DocumentId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("FileType")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("SessionId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("UploadedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("DocumentId");
-
-                    b.HasIndex("SessionId");
-
-                    b.ToTable("Documents");
-                });
-
             modelBuilder.Entity("Domain.Entities.Project", b =>
                 {
                     b.Property<Guid>("ProjectId")
@@ -386,17 +352,6 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Domain.Entities.Document", b =>
-                {
-                    b.HasOne("Domain.Entities.ChatSession", "Session")
-                        .WithMany("Documents")
-                        .HasForeignKey("SessionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Session");
-                });
-
             modelBuilder.Entity("Domain.Entities.Project", b =>
                 {
                     b.HasOne("Domain.Entities.AppUser", "User")
@@ -468,8 +423,6 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.ChatSession", b =>
                 {
-                    b.Navigation("Documents");
-
                     b.Navigation("Messages");
                 });
 

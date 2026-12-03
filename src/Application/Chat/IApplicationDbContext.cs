@@ -12,7 +12,6 @@ namespace Application.Chat
     {
         DbSet<ChatSession> ChatSessions { get; }
         DbSet<ChatMessage> ChatMessages { get; }
-        DbSet<Domain.Entities.Document> Documents { get; }
         DbSet<Domain.Entities.Project> Projects { get; }
         DbSet<Domain.Entities.Analysis> Analyses { get; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
