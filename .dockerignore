@@ -1,0 +1,12 @@
+.git
+.gitignore
+.vs
+.vscode
+bin
+obj
+TestResults
+.env
+*.user
+*.suo
+# Uploaded project archives
+Uploads/
