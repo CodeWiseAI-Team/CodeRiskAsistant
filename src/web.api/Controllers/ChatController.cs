@@ -25,11 +25,14 @@ namespace web.api.Controllers
         }
 
         [HttpPost("sessions")]
-        public async Task<IActionResult> CreateSession(CancellationToken ct)
+        public async Task<IActionResult> CreateSession( [FromBody] CreateSessionRequest request, CancellationToken ct)
         {
-            var userId=Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var sessionId = await _mediator.Send(new CreateSessionCommand(userId),ct);
-            return Ok( sessionId );
+            var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            var sessionId = await _mediator.Send(
+                new CreateSessionCommand(userId, request.ProjectId), ct);
+
+            return Ok(sessionId);
         }
 
         [HttpPost]
@@ -84,4 +87,6 @@ namespace web.api.Controllers
             return NoContent();
         }
     }
+
+    public record CreateSessionRequest(Guid ProjectId);
 }

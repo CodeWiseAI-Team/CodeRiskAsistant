@@ -22,13 +22,16 @@ namespace Application.Chat.Commands.SendMessage
             SendMessageCommand request,
             CancellationToken cancellationToken)
         {
-            var sessionExists = await _context.ChatSessions.AsNoTracking()
-                .AnyAsync(x => x.SessionId == request.SessionId && x.UserId == request.UserId, cancellationToken);
+            var session = await _context.ChatSessions .AsNoTracking() .FirstOrDefaultAsync(
+              x => x.SessionId == request.SessionId &&
+              x.UserId == request.UserId,
+             cancellationToken);
 
-            if (!sessionExists)
+            if (session == null)
             {
                 throw new KeyNotFoundException("Session not found.");
             }
+            
 
             var userMessage = new ChatMessage
             {
@@ -39,10 +42,12 @@ namespace Application.Chat.Commands.SendMessage
             };
 
             await _context.ChatMessages.AddAsync(userMessage, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
 
             var chatRequest = new ChatRequest
             {
                 SessionId = request.SessionId,
+                ProjectId = session.ProjectId!.Value,
                 Message = request.Message
             };
 

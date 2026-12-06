@@ -19,5 +19,6 @@ namespace Domain.Entities
         public AppUser User { get; set; } = null!;
 
         public ICollection<Analysis> Analyses { get; set; } = new List<Analysis>();
+        public ICollection<ChatSession> ChatSessions { get; set; } = new List<ChatSession>();
     }
 }
