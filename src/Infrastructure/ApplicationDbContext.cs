@@ -33,6 +33,12 @@ namespace Infrastructure
                 .HasForeignKey(session => session.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            builder.Entity<ChatSession>()
+                .HasOne(session => session.Project)
+                .WithMany(project => project.ChatSessions)
+                .HasForeignKey(session => session.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             builder.Entity<Project>()
                 .HasOne(project => project.User)
                 .WithMany(user => user.Projects)
