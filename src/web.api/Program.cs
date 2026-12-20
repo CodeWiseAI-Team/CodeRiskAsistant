@@ -25,6 +25,7 @@ builder.Services.AddHttpClient<WeatherTool>();
 builder.Services.AddHttpClient<CurrencyTool>();
 builder.Services.AddScoped<ProjectSummaryTool>();
 builder.Services.AddScoped<TopRiskyMethodsTool>();
+builder.Services.AddScoped<GetMethodDetailsTool>();
 
 
 builder.Services.AddScoped<IApplicationDbContext, ApplicationDbContext>();

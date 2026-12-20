@@ -11,7 +11,7 @@ namespace Application.Chat
         public Guid SessionId { get; set; }
         public Guid ProjectId { get; set; }
         public string Message { get; init; } = string.Empty;
-
+        public SelectedMethodRequest? SelectedMethod { get; init; }
 
     }
 }

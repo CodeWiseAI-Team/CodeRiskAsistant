@@ -8,6 +8,6 @@ using Microsoft.AspNetCore.Http;
 
 namespace Application.Chat.Commands.SendMessage
 {
-    public record SendMessageCommand(Guid SessionId, string Message, Guid UserId) : IRequest<IAsyncEnumerable<string>>;
+    public record SendMessageCommand(Guid SessionId, string Message, Guid UserId, SelectedMethodRequest? SelectedMethod = null) : IRequest<IAsyncEnumerable<string>>;
 
 }

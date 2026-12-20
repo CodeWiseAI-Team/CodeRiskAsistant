@@ -13,13 +13,15 @@ namespace Infrastructure
     public class MafAgentService : IChatService
     {
         private readonly AIAgent _agent;
-
+        private readonly GetMethodDetailsTool _getMethodDetailsTool;
         public MafAgentService(
             WeatherTool weatherTool,
             CurrencyTool currencyTool,
             ProjectSummaryTool projectSummaryTool,
-            TopRiskyMethodsTool topRiskyMethodsTool)
+            TopRiskyMethodsTool topRiskyMethodsTool,
+            GetMethodDetailsTool getMethodDetailsTool)
         {
+            _getMethodDetailsTool = getMethodDetailsTool;
             var options = new OpenAIClientOptions
             {
                 Endpoint = new Uri("http://localhost:11434/v1/")
@@ -57,10 +59,53 @@ namespace Infrastructure
             [System.Runtime.CompilerServices.EnumeratorCancellation]
             CancellationToken cancellationToken = default)
         {
-            var prompt =
-                $"The current project ID is {request.ProjectId}. " +
-                $"Use this project ID when calling project analysis tools.\n\n" +
-                $"User message: {request.Message}";
+            string prompt;
+
+            if (request.SelectedMethod is not null)
+            {
+                var selectedMethod = request.SelectedMethod;
+
+                var methodDetails = await _getMethodDetailsTool.GetMethodDetails(
+                    selectedMethod.AnalysisId,
+                    request.ProjectId,
+                    selectedMethod.FilePath,
+                    selectedMethod.MethodName,
+                    selectedMethod.StartLine);
+
+                if (methodDetails.StartsWith("Belirtilen", StringComparison.Ordinal) ||
+                    methodDetails.StartsWith("Analiz", StringComparison.Ordinal))
+                {
+                    yield return methodDetails;
+                    yield break;
+                }
+                else
+                {
+
+                     // Metrikleri doğrudan backend'den kullanıcıya gönder.
+                     yield return "**Metot Metrikleri:**\n" + methodDetails +
+                                  "\n\n**Açıklama:**\n";
+
+                    // LLM yalnızca açıklama üretsin.
+                    prompt =
+                        "You are CodeRisk Assistant. " +
+                        "Answer the user's question in Turkish. " +
+                        "Write only 2 short sentences. " +
+                        "Give general advice about code maintainability and readability. " +
+                        "Do not interpret, repeat or discuss risk metrics. " +
+                        "Do not invent details about the method's source code. " +
+                        "Do not use numbers, lists or headings. " +
+                        "Avoid repetition.\n\n" +
+                        $"User question: {request.Message}";
+
+                }
+            }
+            else
+            {
+                prompt =
+                    $"The current project ID is {request.ProjectId}. " +
+                    $"Use this project ID when calling project analysis tools.\n\n" +
+                    $"User message: {request.Message}";
+            }
 
             await using var enumerator = _agent.RunStreamingAsync(
                 prompt,

@@ -47,8 +47,10 @@ namespace Application.Chat.Commands.SendMessage
             var chatRequest = new ChatRequest
             {
                 SessionId = request.SessionId,
-                ProjectId = session.ProjectId!.Value,
-                Message = request.Message
+                ProjectId = session.ProjectId
+                    ?? throw new InvalidOperationException("Chat session is not associated with a project."),
+                Message = request.Message,
+                SelectedMethod = request.SelectedMethod
             };
 
             return StreamResponse(chatRequest, cancellationToken);
